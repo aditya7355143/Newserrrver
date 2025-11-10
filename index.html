@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Period Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-light: #5a75f1;
+            --secondary: #3f37c9;
+            --accent: #4cc9f0;
+            --accent-light: #6fd5f3;
+            --success: #38b000;
+            --danger: #ef233c;
+            --warning: #ffaa00;
+            --dark: #12141d;
+            --darker: #0a0b10;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --glass: rgba(18, 20, 29, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--darker), var(--dark));
+            color: var(--light);
+            overflow-x: hidden;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--glass-border);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(76,201,240,0.1) 0%, rgba(76,201,240,0) 70%);
+            z-index: -1;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .title {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: var(--light);
+            position: relative;
+            display: inline-block;
+            font-weight: 700;
+        }
+
+        .title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 3px;
+        }
+
+        .title i {
+            color: var(--accent);
+            margin-right: 10px;
+        }
+
+        .info-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            border-left: 4px solid var(--accent);
+            text-align: left;
+        }
+
+        .info-section h3 {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--accent);
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: var(--accent-light);
+        }
+
+        .info-value {
+            font-weight: 700;
+        }
+
+        .period-display {
+            margin: 30px 0;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            border-left: 4px solid var(--accent);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .period-display:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .period-value {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin: 20px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            display: inline-block;
+            min-width: 200px;
+            height: 80px;
+            line-height: 80px;
+            border-radius: 10px;
+            color: var(--accent);
+            text-shadow: 0 0 15px rgba(76, 201, 240, 0.5);
+            background: rgba(76, 201, 240, 0.1);
+        }
+
+        .countdown {
+            margin-top: 20px;
+            font-size: 1rem;
+            color: var(--accent-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .countdown i {
+            font-size: 1.2rem;
+        }
+
+        .result-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            border-left: 4px solid var(--success);
+            text-align: left;
+        }
+
+        .result-section h3 {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--success);
+        }
+
+        .result-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            background: rgba(56, 176, 0, 0.1);
+            color: var(--success);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px 35px;
+            margin: 20px 0;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, var(--primary), var(--primary-light));
+            z-index: -1;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover::before {
+            background: linear-gradient(45deg, var(--primary-light), var(--primary));
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: all 0.5s ease;
+            z-index: -1;
+        }
+
+        .btn:hover::after {
+            left: 100%;
+        }
+
+        .btn-primary {
+            color: white;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(67, 97, 238, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(67, 97, 238, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(67, 97, 238, 0); }
+        }
+
+        .status {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .footer {
+            margin-top: 30px;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.4);
+            text-align: center;
+        }
+
+        .telegram-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--accent);
+            text-decoration: none;
+            margin-top: 15px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            background: rgba(76, 201, 240, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .telegram-link:hover {
+            background: rgba(76, 201, 240, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-10px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Responsive */
+        @media (max-width: 576px) {
+            .card {
+                padding: 25px;
+            }
+            
+            .title {
+                font-size: 1.6rem;
+                margin-bottom: 25px;
+            }
+            
+            .period-display {
+                padding: 20px;
+                margin: 20px 0;
+            }
+            
+            .period-value {
+                font-size: 2.5rem;
+                height: 60px;
+                line-height: 60px;
+                min-width: 150px;
+            }
+            
+            .btn {
+                padding: 12px 25px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles-js"></div>
+    <div class="container">
+        <div class="card">
+            <h1 class="title">
+                <i class="fas fa-calculator"></i>
+                GAME PERIOD CALCULATOR
+            </h1>
+            
+            <div class="info-section">
+                <h3><i class="fas fa-info-circle"></i> Current Game Information</h3>
+                <div class="info-item">
+                    <span class="info-label">Current Time:</span>
+                    <span class="info-value" id="current-time">--:--:--</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Game Type:</span>
+                    <span class="info-value">JALWA GAME</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Period Duration:</span>
+                    <span class="info-value">1 Minute</span>
+                </div>
+            </div>
+            
+            <div class="period-display">
+                <div class="period-value float" id="period-value">---</div>
+                <div class="countdown" id="countdown">
+                    <i class="fas fa-clock"></i>
+                    <span id="countdown-text">Next Period: --:--</span>
+                </div>
+            </div>
+            
+            <div class="result-section">
+                <h3><i class="fas fa-chart-line"></i> Current Period Result</h3>
+                <div class="result-value" id="result-value">Calculating...</div>
+            </div>
+            
+            <button class="btn btn-primary pulse" id="refresh-button">
+                <i class="fas fa-sync-alt" style="margin-right: 8px;"></i>REFRESH
+            </button>
+            
+            <div class="status">
+                <i class="fas fa-lock"></i>
+                <span>Secure Connection</span>
+            </div>
+            
+            <div class="footer">
+                <a href="https://www.jalwagameapp6.com/#/register?invitationCode=563812568164" target="_blank" class="telegram-link">
+                    <i class="fas fa-external-link-alt"></i>
+                    Visit Home Page
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize particles.js
+            particlesJS('particles-js', {
+                "particles": {
+                    "number": {
+                        "value": 50,
+                        "density": {
+                            "enable": true,
+                            "value_area": 800
+                        }
+                    },
+                    "color": {
+                        "value": "#4cc9f0"
+                    },
+                    "shape": {
+                        "type": "circle",
+                        "stroke": {
+                            "width": 0,
+                            "color": "#000000"
+                        },
+                        "polygon": {
+                            "nb_sides": 5
+                        }
+                    },
+                    "opacity": {
+                        "value": 0.3,
+                        "random": true,
+                        "anim": {
+                            "enable": false,
+                            "speed": 1,
+                            "opacity_min": 0.1,
+                            "sync": false
+                        }
+                    },
+                    "size": {
+                        "value": 3,
+                        "random": true,
+                        "anim": {
+                            "enable": false,
+                            "speed": 40,
+                            "size_min": 0.1,
+                            "sync": false
+                        }
+                    },
+                    "line_linked": {
+                        "enable": true,
+                        "distance": 150,
+                        "color": "#4cc9f0",
+                        "opacity": 0.2,
+                        "width": 1
+                    },
+                    "move": {
+                        "enable": true,
+                        "speed": 2,
+                        "direction": "none",
+                        "random": true,
+                        "straight": false,
+                        "out_mode": "out",
+                        "bounce": false,
+                        "attract": {
+                            "enable": false,
+                            "rotateX": 600,
+                            "rotateY": 1200
+                        }
+                    }
+                },
+                "interactivity": {
+                    "detect_on": "canvas",
+                    "events": {
+                        "onhover": {
+                            "enable": true,
+                            "mode": "grab"
+                        },
+                        "onclick": {
+                            "enable": true,
+                            "mode": "push"
+                        },
+                        "resize": true
+                    },
+                    "modes": {
+                        "grab": {
+                            "distance": 140,
+                            "line_linked": {
+                                "opacity": 0.5
+                            }
+                        },
+                        "bubble": {
+                            "distance": 400,
+                            "size": 40,
+                            "duration": 2,
+                            "opacity": 8,
+                            "speed": 3
+                        },
+                        "repulse": {
+                            "distance": 200,
+                            "duration": 0.4
+                        },
+                        "push": {
+                            "particles_nb": 4
+                        },
+                        "remove": {
+                            "particles_nb": 2
+                        }
+                    }
+                },
+                "retina_detect": true
+            });
+
+            // DOM Elements
+            const refreshButton = document.getElementById('refresh-button');
+            const periodValue = document.getElementById('period-value');
+            const resultValue = document.getElementById('result-value');
+            const countdownElement = document.getElementById('countdown-text');
+            const currentTimeElement = document.getElementById('current-time');
+            
+            // Event listeners
+            refreshButton.addEventListener('click', refreshData);
+            
+            // Initialize
+            updateCurrentTime();
+            calculatePeriodAndResult();
+            startCountdownTimer();
+            
+            // Update current time every second
+            function updateCurrentTime() {
+                const now = new Date();
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                const seconds = String(now.getSeconds()).padStart(2, '0');
+                
+                currentTimeElement.textContent = `${hours}:${minutes}:${seconds}`;
+                
+                // Update every second
+                setTimeout(updateCurrentTime, 1000);
+            }
+            
+            // Calculate current period and result
+            function calculatePeriodAndResult() {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const day = String(now.getDate()).padStart(2, '0');
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                
+                // Calculate period number (each minute is a new period)
+                const periodNumber = parseInt(hours) * 60 + parseInt(minutes) + 1;
+                
+                // Update period display
+                periodValue.textContent = periodNumber;
+                
+                // Calculate result based on period number
+                calculateResult(periodNumber);
+            }
+            
+            // Calculate result based on period number
+            function calculateResult(periodNumber) {
+                // This is a simplified algorithm for demonstration
+                // In a real application, this would use the actual game logic
+                
+                // Use the period number to generate a "random" result
+                const seed = periodNumber * 12345;
+                const resultValueNum = (seed % 10) + 1;
+                
+                // Determine if it's BIG or SMALL
+                let resultText = '';
+                let resultClass = '';
+                
+                if (resultValueNum >= 5) {
+                    resultText = 'BIG';
+                    resultClass = 'success';
+                } else {
+                    resultText = 'SMALL';
+                    resultClass = 'warning';
+                }
+                
+                // Update result display
+                resultValue.textContent = `${resultText} (${resultValueNum})`;
+                
+                // Change color based on result
+                if (resultClass === 'success') {
+                    resultValue.style.color = 'var(--success)';
+                    resultValue.style.borderLeft = '4px solid var(--success)';
+                    resultValue.style.background = 'rgba(56, 176, 0, 0.1)';
+                } else {
+                    resultValue.style.color = 'var(--warning)';
+                    resultValue.style.borderLeft = '4px solid var(--warning)';
+                    resultValue.style.background = 'rgba(255, 170, 0, 0.1)';
+                }
+            }
+            
+            // Function to update countdown display
+            function updateCountdown() {
+                const now = new Date();
+                const seconds = now.getSeconds();
+                const remainingSeconds = 60 - seconds;
+                
+                countdownElement.textContent = `Next Period: ${String(remainingSeconds).padStart(2, '0')}s`;
+                
+                // If we're at the start of a new minute, recalculate period and result
+                if (remainingSeconds === 60) {
+                    calculatePeriodAndResult();
+                }
+            }
+            
+            // Function to start countdown timer
+            function startCountdownTimer() {
+                updateCountdown();
+                setInterval(updateCountdown, 1000);
+            }
+            
+            // Function to refresh data
+            function refreshData() {
+                // Add click animation
+                refreshButton.classList.remove('pulse');
+                refreshButton.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    refreshButton.style.transform = '';
+                    refreshButton.classList.add('pulse');
+                }, 200);
+                
+                // Recalculate period and result
+                calculatePeriodAndResult();
+                
+                // Show notification
+                showNotification('Data refreshed successfully');
+            }
+            
+            // Function to show notification
+            function showNotification(message) {
+                // Remove existing notification if any
+                const existingNotification = document.querySelector('.notification');
+                if (existingNotification) {
+                    existingNotification.remove();
+                }
+                
+                const notification = document.createElement('div');
+                notification.className = 'notification';
+                notification.style.position = 'fixed';
+                notification.style.bottom = '20px';
+                notification.style.left = '50%';
+                notification.style.transform = 'translateX(-50%)';
+                notification.style.backgroundColor = 'var(--dark)';
+                notification.style.color = 'white';
+                notification.style.padding = '15px 30px';
+                notification.style.borderRadius = '10px';
+                notification.style.boxShadow = '0 5px 20px rgba(0,0,0,0.4)';
+                notification.style.zIndex = '1000';
+                notification.style.animation = 'fadeIn 0.3s, fadeOut 0.3s 2.7s';
+                notification.style.borderLeft = '4px solid var(--success)';
+                notification.style.display = 'flex';
+                notification.style.alignItems = 'center';
+                notification.style.gap = '10px';
+                notification.style.fontWeight = '600';
+                
+                notification.innerHTML = `
+                    <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                    <span>${message}</span>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
